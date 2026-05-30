@@ -1,0 +1,58 @@
+# 版本记录
+
+## v1.0.0 — 2026-05-31  ✦ 完整版本点
+
+> 「刷化妆视频 → AI 解析 → 分步跟学」端到端体验跑通，含真实多模态 AI 解析与缓存。
+
+### 核心功能
+- **抖音式竖向视频流**：上下滑动切换、active 视频自动播放、其他自动暂停
+- **化妆视频浮出「跟学」按钮**：仅 isMakeup=true 的视频出现
+- **3 页可切换简介卡**：
+  - 页 1 概览：最终妆效 / 适合人群（水平·肤质·脸型·眼型·场景）/ 学习难度评级与原因
+  - 页 2 准备：妆容特点 / 化妆品（品牌·价格·一句话简介·「看介绍 ›」浮层视频）/ 工具清单
+  - 页 3 跟学：5-10 步切片 / 视频时长 vs 跟学时间 / 关键技巧 / 避坑提醒 / 技能收获
+  - 切换方式：顶部 tab、左右滑动、底部圆点、「下一页 ›」按钮
+- **分步切片跟学**：每步循环播放对应视频区间、上一步/下一步/重看、完成态
+- **声音控制**：feed 默认静音（满足浏览器自动播放要求）+ 喇叭按钮、coach 默认开声音
+- **真实多模态 AI 解析**（OpenAI 协议）：ffmpeg 抽帧 → 多模态大模型 → 结构化 JSON
+- **结果缓存**：按视频 URL 哈希存到 server/cache/，再次点击秒出，支持「重新解析」与 GET /api/cache/clear
+
+### 技术栈
+- 前端：React 18 + Vite 5
+- 后端：Node 22 + Express + ffmpeg
+- AI：当前接 SkyAPI 中转（OpenAI 协议路径），模型 claude-sonnet-4-5
+- 配置：根目录 `.env`（已在 .gitignore，不提交）
+- 单文件离线 demo：`demo/妆coach-demo.html`（用示例数据）
+
+### 关键文件
+```
+src/App.jsx                        顶层状态机 feed/parse/coach
+src/data/feed.js                   视频流数据 + 完整学习档案 fallback
+src/api.js                         /api/parse 客户端封装（含 refresh）
+src/components/Feed.jsx            刷视频流 + 喇叭切换
+src/components/ParseSheet.jsx      3 页简介（概览/准备/跟学）
+src/components/CoachMode.jsx       分步切片跟学
+server/index.js                    Express 解析代理 + 文件缓存
+server/frames.js                   ffmpeg 抽帧
+server/analyze.js                  Claude/GPT 多模态调用
+server/cache/                      解析结果缓存（gitignored）
+.env                               密钥与端点（gitignored）
+```
+
+### 如何回到这个版本点
+```bash
+cd /Users/xuexin/Documents/Claude/Projects/美妆
+# 提交当前所有改动作为 v1.0.0
+git add -A
+git commit -m "v1.0.0 完整版本点：刷视频+AI解析+3页简介+缓存+跟学切片"
+git tag -a v1.0.0 -m "v1.0.0 完整版本点"
+
+# 之后任何时候想回到这个版本：
+git checkout v1.0.0          # 临时切过去看
+git reset --hard v1.0.0      # 永久回滚（小心，未提交改动会丢）
+```
+
+### 已知限制
+- AI 解析约 30-50 秒（首次），缓存命中后秒出
+- 解析时 4 张视频帧会发到 SkyAPI（你的密钥所在中转）
+- 单文件 demo（`demo/妆coach-demo.html`）没有后端，只能看示例数据
