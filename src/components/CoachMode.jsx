@@ -1,0 +1,137 @@
+import { useEffect, useRef, useState } from 'react'
+import { fmtTime } from '../api.js'
+
+// 跟学模式：把视频按步骤切片，逐步播放对应区间并循环。
+// 当前步骤 i 对应 steps[i] 的 [start,end)，播放到 end 自动回到 start 循环，
+// 让学员可以反复观摩这一步的手法。点「下一步」推进，最后一步后显示完成态。
+export default function CoachMode({ video, plan, onExit }) {
+  const steps = plan.steps || []
+  const [i, setI] = useState(0)
+  const [done, setDone] = useState(false)
+  const [progress, setProgress] = useState(0) // 当前步骤内的播放进度 0~1
+  const [muted, setMuted] = useState(false)    // 跟学默认开声音
+  const videoRef = useRef(null)
+  const step = steps[i]
+
+  // 切换到某一步：定位到 start 并播放
+  useEffect(() => {
+    if (done) return
+    const v = videoRef.current
+    if (!v || !step) return
+    const seek = () => {
+      try { v.currentTime = step.start } catch (_) {}
+      // 优先带声音播放；若被浏览器拦截，则自动静音重试，保证画面不卡住
+      v.play().catch(() => {
+        v.muted = true
+        setMuted(true)
+        v.play().catch(() => {})
+      })
+    }
+    if (v.readyState >= 1) seek()
+    else v.addEventListener('loadedmetadata', seek, { once: true })
+  }, [i, done, step])
+
+  // 在区间内循环 + 更新进度
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v || !step) return
+    const onTime = () => {
+      const span = Math.max(0.1, step.end - step.start)
+      const p = (v.currentTime - step.start) / span
+      setProgress(Math.min(1, Math.max(0, p)))
+      if (v.currentTime >= step.end) {
+        v.currentTime = step.start // 回到本步起点，循环观摩
+      }
+    }
+    v.addEventListener('timeupdate', onTime)
+    return () => v.removeEventListener('timeupdate', onTime)
+  }, [step])
+
+  const goPrev = () => { if (i > 0) setI(i - 1) }
+  const goNext = () => {
+    if (i < steps.length - 1) setI(i + 1)
+    else setDone(true)
+  }
+  const replay = () => {
+    const v = videoRef.current
+    if (v && step) { v.currentTime = step.start; v.play().catch(() => {}) }
+  }
+
+  return (
+    <div className="coach">
+      <div className="coach-video-wrap">
+        {video.videoUrl ? (
+          <video ref={videoRef} src={video.videoUrl} muted={muted} playsInline loop={false} />
+        ) : (
+          <div className="coach-poster">{video.cover}</div>
+        )}
+
+        <div className="coach-top">
+          <button className="close" onClick={onExit} aria-label="退出跟学">×</button>
+          <div className="ctitle">{plan.name}</div>
+          <button
+            className="sound-toggle"
+            onClick={() => {
+              const v = videoRef.current
+              const next = !muted
+              setMuted(next)
+              if (v) { v.muted = next; if (!next) v.play().catch(() => {}) }
+            }}
+            aria-label={muted ? '开启声音' : '静音'}
+          >
+            {muted ? '🔇' : '🔊'}
+          </button>
+          {!done && <div className="counter">{i + 1} / {steps.length}</div>}
+        </div>
+
+        {!done && (
+          <>
+            <div className="seg-bar">
+              {steps.map((_, idx) => (
+                <div className={`seg ${idx < i ? 'done' : ''}`} key={idx}>
+                  <span
+                    className="fill"
+                    style={{ width: idx === i ? `${progress * 100}%` : idx < i ? '100%' : '0%' }}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="loop-badge">🔁 本步循环中</div>
+          </>
+        )}
+      </div>
+
+      {!done ? (
+        <div className="coach-bottom">
+          <div className="coach-step-name">
+            <span className="n">{i + 1}</span>
+            {step?.name}
+          </div>
+          <div className="coach-step-desc">{step?.desc}</div>
+          <div style={{ fontSize: 11, opacity: .5, marginBottom: 12 }}>
+            ⏱ 片段 {fmtTime(step?.start || 0)} – {fmtTime(step?.end || 0)}
+          </div>
+          <div className="coach-controls">
+            <button className="nav" onClick={goPrev} disabled={i === 0}>‹ 上一步</button>
+            <button className="replay" onClick={replay}>🔁 重看</button>
+            <button className="next-main" onClick={goNext}>
+              {i < steps.length - 1 ? '下一步 ›' : '完成 ✓'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="coach-bottom">
+          <div className="coach-done">
+            <div className="big">🎉</div>
+            <div className="dt">{plan.name} · 跟学完成</div>
+            <div className="dd">你已经走完全部 {steps.length} 步，去镜子前试试吧！</div>
+            <button className="primary-btn" onClick={() => { setDone(false); setI(0) }}>
+              再练一遍
+            </button>
+            <button className="ghost-btn" onClick={onExit}>返回视频</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
