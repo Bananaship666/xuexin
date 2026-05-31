@@ -1,6 +1,6 @@
 {
   "name": "makeup-coach",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "刷视频式化妆教学跟学教练 — AI 解析化妆视频，分步切片跟学",

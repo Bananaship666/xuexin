@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtTime } from '../api.js'
+import CameraView from './CameraView.jsx'
 
 // 跟学模式：把视频按步骤切片，逐步播放对应区间并循环。
 // 当前步骤 i 对应 steps[i] 的 [start,end)，播放到 end 自动回到 start 循环，
 // 让学员可以反复观摩这一步的手法。点「下一步」推进，最后一步后显示完成态。
+//
+// 分屏自拍（镜子）：用户可点 📷 打开前置摄像头当镜子用，下半屏镜像预览。
+// 不截图、不上传，纯本地。
 export default function CoachMode({ video, plan, onExit }) {
   const steps = plan.steps || []
   const [i, setI] = useState(0)
   const [done, setDone] = useState(false)
   const [progress, setProgress] = useState(0) // 当前步骤内的播放进度 0~1
   const [muted, setMuted] = useState(false)    // 跟学默认开声音
+  const [camOn, setCamOn] = useState(false)    // 摄像头镜子开关
+  const [paused, setPaused] = useState(false)  // 用户主动暂停状态
   const videoRef = useRef(null)
   const step = steps[i]
 
@@ -47,6 +53,28 @@ export default function CoachMode({ video, plan, onExit }) {
     return () => v.removeEventListener('timeupdate', onTime)
   }, [step])
 
+  // 跟踪播放/暂停状态：用户主动点击或浏览器拦截都会触发
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    const onPlay = () => setPaused(false)
+    const onPause = () => setPaused(true)
+    v.addEventListener('play', onPlay)
+    v.addEventListener('pause', onPause)
+    return () => {
+      v.removeEventListener('play', onPlay)
+      v.removeEventListener('pause', onPause)
+    }
+  }, [])
+
+  // 点击视频或中央按钮切换播放/暂停
+  const togglePlay = () => {
+    const v = videoRef.current
+    if (!v) return
+    if (v.paused) v.play().catch(() => {})
+    else v.pause()
+  }
+
   const goPrev = () => { if (i > 0) setI(i - 1) }
   const goNext = () => {
     if (i < steps.length - 1) setI(i + 1)
@@ -58,17 +86,46 @@ export default function CoachMode({ video, plan, onExit }) {
   }
 
   return (
-    <div className="coach">
+    <div className={`coach ${camOn ? 'split' : ''}`}>
       <div className="coach-video-wrap">
         {video.videoUrl ? (
-          <video ref={videoRef} src={video.videoUrl} muted={muted} playsInline loop={false} />
+          <video
+            ref={videoRef}
+            src={video.videoUrl}
+            muted={muted}
+            playsInline
+            loop={false}
+            onClick={togglePlay}
+          />
         ) : (
-          <div className="coach-poster">{video.cover}</div>
+          <div className="coach-poster" onClick={togglePlay}>{video.cover}</div>
+        )}
+
+        {/* 中央播放/暂停指示：暂停时常驻显示，提示可点击恢复 */}
+        {paused && !done && (
+          <div className="play-indicator" onClick={togglePlay} aria-hidden="true">
+            <span className="pi-icon">▶</span>
+            <span className="pi-text">点击继续</span>
+          </div>
         )}
 
         <div className="coach-top">
           <button className="close" onClick={onExit} aria-label="退出跟学">×</button>
           <div className="ctitle">{plan.name}</div>
+
+          {/* 顶部显眼的镜子入口 */}
+          {!done && (
+            <button
+              className={`mirror-fab ${camOn ? 'on' : ''}`}
+              onClick={() => setCamOn(!camOn)}
+              aria-label={camOn ? '关闭镜子' : '打开摄像头当镜子用'}
+              title={camOn ? '关闭镜子' : '没镜子？打开手机当镜子'}
+            >
+              <span className="mf-ico">{camOn ? '✕' : '🪞'}</span>
+              <span className="mf-text">{camOn ? '镜子已开' : '镜子'}</span>
+            </button>
+          )}
+
           <button
             className="sound-toggle"
             onClick={() => {
@@ -83,6 +140,8 @@ export default function CoachMode({ video, plan, onExit }) {
           </button>
           {!done && <div className="counter">{i + 1} / {steps.length}</div>}
         </div>
+
+        {/* 旧的浮出位置已移到 toolbar，这里留空 */}
 
         {!done && (
           <>
@@ -100,6 +159,14 @@ export default function CoachMode({ video, plan, onExit }) {
           </>
         )}
       </div>
+
+      {/* 摄像头分屏（镜子）：camOn 时占下半部分 */}
+      {camOn && (
+        <div className="coach-cam-wrap">
+          <CameraView active={camOn} />
+          <div className="cam-hint">📷 镜子模式 · 镜像预览</div>
+        </div>
+      )}
 
       {!done ? (
         <div className="coach-bottom">

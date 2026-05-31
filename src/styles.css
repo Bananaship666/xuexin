@@ -377,7 +377,96 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   animation: fade .3s both;
 }
 .coach-video-wrap { position: relative; flex: 1; min-height: 0; background: #000; }
-.coach-video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.coach-video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+
+/* 暂停时画面中央的播放指示 */
+.play-indicator {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer;
+  animation: piIn .2s ease-out both;
+}
+@keyframes piIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+.play-indicator .pi-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255,255,255,.85);
+  color: #fff;
+  font-size: 26px;
+  display: flex; align-items: center; justify-content: center;
+  padding-left: 4px; /* 把三角形视觉上居中 */
+  backdrop-filter: blur(4px);
+}
+.play-indicator .pi-text {
+  font-size: 12px; opacity: .85;
+  padding: 3px 10px; border-radius: 999px;
+  background: rgba(0,0,0,.55);
+}
+
+/* 分屏（镜子）模式：教程视频与摄像头各占一半 */
+.coach.split .coach-video-wrap { flex: 1; }
+.coach-cam-wrap {
+  position: relative; flex: 1; min-height: 0;
+  background: #000; border-top: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  animation: camIn .25s ease-out;
+}
+@keyframes camIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.cam-view { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.cam-feed {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* 镜像，符合自拍/照镜子习惯 */
+  background: #111;
+}
+.cam-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; text-align: center; font-size: 13px; line-height: 1.6;
+  white-space: pre-line;
+  background: rgba(0,0,0,.6); color: rgba(255,255,255,.85);
+}
+.cam-hint {
+  position: absolute; left: 12px; bottom: 10px;
+  font-size: 11px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(0,0,0,.55); border: 1px solid var(--glass-border);
+}
+.coach-top .cam-toggle { font-size: 18px; line-height: 1; opacity: .9; padding: 0 4px; }
+
+/* ====== 顶部 toolbar 中显眼的「镜子」入口 ====== */
+.mirror-fab {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7eb3 0%, #ff5c7c 50%, #b14cff 100%);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(255, 92, 124, .5);
+  animation: mirrorIn .35s cubic-bezier(.2,.9,.3,1.2) both, mirrorPulse 2.4s ease-in-out 1s infinite;
+  white-space: nowrap;
+}
+@keyframes mirrorIn {
+  from { opacity: 0; transform: scale(.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes mirrorPulse {
+  0%, 100% { box-shadow: 0 3px 12px rgba(255,92,124,.5); }
+  50%      { box-shadow: 0 3px 18px rgba(255,92,124,.9); }
+}
+.mirror-fab .mf-ico { font-size: 14px; line-height: 1; }
+.mirror-fab .mf-text { font-size: 12px; letter-spacing: .3px; }
+.mirror-fab.on {
+  background: rgba(20, 20, 24, 0.6);
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  animation: mirrorIn .2s ease-out both;
+  padding: 5px 10px;
+}
+.mirror-fab.on .mf-ico { font-size: 12px; }
+.mirror-fab.on .mf-text { font-size: 11px; font-weight: 600; }
 .coach-poster {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 70px; background: linear-gradient(160deg, #2a1830, #4a1d3d 55%, #1a1020);
