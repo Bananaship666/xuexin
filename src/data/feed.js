@@ -46,7 +46,7 @@ export const FEED = [
       difficultyReason: '占位示例。真实难度会综合手法复杂度、步骤数量和耗时由模型评定。',
       features: ['真实案例视频', '竖屏 720×1280', '配密钥后转真实解析'],
       products: [
-        { name: '（接入 AI 后自动识别）', brand: '—', price: '—', note: '模型会从画面/字幕中识别产品并补全品牌与价格', videoUrl: '' }
+        { name: '（接入 AI 后自动识别）', brand: '—', price: '—', note: '模型会从画面/字幕中识别产品并补全品牌与价格', videoUrl: '', purchaseUrl: '' }
       ],
       tools: ['（接入 AI 后自动识别）'],
       steps: [
@@ -87,10 +87,10 @@ export const FEED = [
       difficultyReason: '步骤少、手法简单，无需复杂晕染或眼线技巧，容错率高，新手 20 分钟内可完成。',
       features: ['伪素颜底妆', '奶茶色系眼影', '自然平眉', '水光裸唇'],
       products: [
-        { name: '轻薄粉底液', brand: 'NARS 裸光', price: '￥330', note: '02 号自然色，薄涂保留皮肤光泽', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' },
-        { name: '奶茶色眼影盘', brand: 'Colorkey 珂拉琪', price: '￥89', note: '大地奶茶四色，日常百搭', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' },
-        { name: '棕色眉笔', brand: 'KissMe', price: '￥69', note: '细芯，适合画自然平眉', videoUrl: '' },
-        { name: '水润唇釉', brand: '3CE', price: '￥128', note: 'MLBB 豆沙色，水光质地', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' }
+        { name: '轻薄粉底液', brand: 'NARS 裸光', price: '￥330', note: '02 号自然色，薄涂保留皮肤光泽', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=NARS+%E8%A3%B8%E5%85%89%E7%B2%89%E5%BA%95%E6%B6%B2' },
+        { name: '奶茶色眼影盘', brand: 'Colorkey 珂拉琪', price: '￥89', note: '大地奶茶四色，日常百搭', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=Colorkey+%E5%A5%B6%E8%8C%B6%E8%89%B2%E7%9C%BC%E5%BD%B1' },
+        { name: '棕色眉笔', brand: 'KissMe', price: '￥69', note: '细芯，适合画自然平眉', videoUrl: '', purchaseUrl: 'https://s.taobao.com/search?q=KissMe+%E6%A3%95%E8%89%B2%E7%9C%89%E7%AC%94' },
+        { name: '水润唇釉', brand: '3CE', price: '￥128', note: 'MLBB 豆沙色，水光质地', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=3CE+%E8%B1%86%E6%B2%99%E5%94%87%E9%87%89' }
       ],
       tools: ['美妆蛋', '眼影晕染刷', '螺旋眉刷', '散粉刷'],
       steps: [
@@ -155,10 +155,10 @@ export const FEED = [
       difficultyReason: '涉及粉色晕染的层次控制和卧蚕、腮红的位置把握，画不好易显肿，需要一定手法。',
       features: ['粉调眼妆', '亮闪卧蚕', '醉酒腮红', '镜面果冻唇'],
       products: [
-        { name: '粉色系眼影盘', brand: 'Judydoll 橘朵', price: '￥79', note: '哑光+珠光粉调，显色不飞粉', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' },
-        { name: '珠光卧蚕笔', brand: 'Flortte 花洛莉亚', price: '￥45', note: '细头，点亮卧蚕和眼头', videoUrl: '' },
-        { name: '粉色腮红', brand: 'Canmake', price: '￥75', note: 'PW38 蜜桃粉，醉酒感', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' },
-        { name: '镜面唇釉', brand: 'Dior 魅惑', price: '￥280', note: '012 粉色，镜面水光', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' }
+        { name: '粉色系眼影盘', brand: 'Judydoll 橘朵', price: '￥79', note: '哑光+珠光粉调，显色不飞粉', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=Judydoll+%E6%A9%98%E6%9C%B5+%E7%B2%89%E8%89%B2%E7%9C%BC%E5%BD%B1' },
+        { name: '珠光卧蚕笔', brand: 'Flortte 花洛莉亚', price: '￥45', note: '细头，点亮卧蚕和眼头', videoUrl: '', purchaseUrl: 'https://s.taobao.com/search?q=Flortte+%E5%8D%A7%E8%9A%95%E7%AC%94' },
+        { name: '粉色腮红', brand: 'Canmake', price: '￥75', note: 'PW38 蜜桃粉，醉酒感', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=Canmake+PW38+%E8%85%AE%E7%BA%A2' },
+        { name: '镜面唇釉', brand: 'Dior 魅惑', price: '￥280', note: '012 粉色，镜面水光', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=Dior+%E9%AD%85%E6%83%91+012' }
       ],
       tools: ['细节晕染刷', '卧蚕专用细刷', '腮红刷', '唇刷'],
       steps: [
@@ -223,10 +223,10 @@ export const FEED = [
       difficultyReason: '大面积烟熏晕染、挑眉改形和刀锋高光都需要扎实手法，配色和边缘控制难度高。',
       features: ['灰紫烟熏', '凌厉挑眉', '刀锋高光', '哑光深莓唇'],
       products: [
-        { name: '冷调烟熏盘', brand: 'NYX', price: '￥159', note: '灰紫哑光，晕染显色', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' },
-        { name: '黑色眼线胶笔', brand: 'KissMe', price: '￥75', note: '防水不晕，勾勒上扬眼线', videoUrl: '' },
-        { name: '高光盘', brand: 'Anastasia', price: '￥320', note: '强反光，打造刀锋高光', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' },
-        { name: '哑光深色口红', brand: 'MAC', price: '￥195', note: 'Sin 深莓色，哑光质地', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4' }
+        { name: '冷调烟熏盘', brand: 'NYX', price: '￥159', note: '灰紫哑光，晕染显色', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=NYX+%E7%83%9F%E7%86%8F%E7%9B%98' },
+        { name: '黑色眼线胶笔', brand: 'KissMe', price: '￥75', note: '防水不晕，勾勒上扬眼线', videoUrl: '', purchaseUrl: 'https://s.taobao.com/search?q=KissMe+%E7%9C%BC%E7%BA%BF%E8%83%B6%E7%AC%94' },
+        { name: '高光盘', brand: 'Anastasia', price: '￥320', note: '强反光，打造刀锋高光', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=Anastasia+%E9%AB%98%E5%85%89%E7%9B%98' },
+        { name: '哑光深色口红', brand: 'MAC', price: '￥195', note: 'Sin 深莓色，哑光质地', videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', purchaseUrl: 'https://s.taobao.com/search?q=MAC+Sin+%E5%8F%A3%E7%BA%A2' }
       ],
       tools: ['大号晕染刷', '扁头眼线刷', '高光扇形刷', '遮瑕刷（改眉形）'],
       steps: [

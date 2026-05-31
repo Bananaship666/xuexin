@@ -1,5 +1,38 @@
 # 版本记录
 
+## v1.3.0 — 2026-05-31  ✦ 化妆品卡跳抖音商城商品页
+
+### 新功能
+**点化妆品卡 → 抖音商城商品页 demo**：在「准备」页所需化妆品列表里，每张可点击的卡片旁会显示 🛒 图标，点击后从右滑入一个抖音商城风格的商品详情页（全屏覆盖在 phone 容器内，不真实跳转外站）。
+
+### 商品页内容
+- 顶部：返回 / 商品·详情·评价 tabs / 分享按钮
+- 商品大图区：渐变背景 + 大 emoji + 「🔥 博主同款」「限时折扣」徽章
+- 粉色价格条：大字红价 + 划线原价 + 「直播价」标签 + 满减提示
+- 三栏统计：月销 / 评分 / 好评率
+- 服务保障：✓ 正品保证 / 7 天无理由 / 极速退款 / 顺丰发货
+- 博主店铺卡片：博主名（从当前视频带过来）+ 进店按钮
+- 已选规格 / 用户评价预览
+- 底部行动栏：客服 / 收藏 / 加入购物车 / 立即购买（点击都是 demo alert）
+- 中间淡淡的 "DEMO · 演示页面" 斜向水印
+
+### 改动
+- 新增 `src/components/ProductPage.jsx`
+- `ParseSheet.jsx`：化妆品卡点击不再外跳，改为打开内嵌 ProductPage，点击条件从 hasPurchase 放宽到「只要有产品名」（兼容缓存里没 purchaseUrl 字段的旧数据）
+- `src/styles.css`：新增 .product-page / .pp-* 系列样式
+- AI prompt + sanitize 仍保留 `purchaseUrl` 字段（不影响真实 AI 解析）
+- feed.js 4 条化妆视频的 12 件产品都补全了 brand/price/note/purchaseUrl
+
+### 如何回到这个版本点
+```bash
+cd /Users/xuexin/Documents/Claude/Projects/美妆
+git add -A
+git commit -m "v1.3.0 化妆品卡跳抖音商城商品页 demo"
+git tag -a v1.3.0 -m "v1.3.0 商品页 demo"
+```
+
+---
+
 ## v1.2.0 — 2026-05-31  ✦ AI 妆搭子（双图对比辅导）
 
 ### 新功能

@@ -58,13 +58,14 @@ function sanitize(plan, duration) {
   const products = Array.isArray(plan.products)
     ? plan.products.map((p) =>
         typeof p === 'string'
-          ? { name: p, brand: '', price: '', note: '', videoUrl: '' }
+          ? { name: p, brand: '', price: '', note: '', videoUrl: '', purchaseUrl: '' }
           : {
               name: String(p.name || ''),
               brand: String(p.brand || ''),
               price: String(p.price || ''),
               note: String(p.note || ''),
-              videoUrl: String(p.videoUrl || '')
+              videoUrl: String(p.videoUrl || ''),
+              purchaseUrl: String(p.purchaseUrl || '')
             }
       ).filter((p) => p.name)
     : []

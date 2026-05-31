@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { parseMakeupVideo, fmtTime } from '../api.js'
+import ProductPage from './ProductPage.jsx'
 
 const PAGES = [
   { key: 'overview', label: '概览' },
@@ -25,6 +26,7 @@ export default function ParseSheet({ video, onConfirm, onClose, onJumpVideo }) {
   const [err, setErr] = useState('')
   const [hint, setHint] = useState(0)
   const [productVideo, setProductVideo] = useState(null) // 正在看介绍的产品
+  const [productPage, setProductPage] = useState(null)   // 正在浏览的商品页
   const [page, setPage] = useState(0)                    // 当前页 0/1/2
   const touchStartX = useRef(null)
 
@@ -195,12 +197,23 @@ export default function ParseSheet({ video, onConfirm, onClose, onJumpVideo }) {
                   {parsed.products?.length > 0 && (
                     <>
                       <div className="section-label">🧴 所需化妆品</div>
+                      <div className="product-hint">点击卡片打开抖音商城商品页 · 点「看介绍」播放视频</div>
                       {parsed.products.map((p, i) => {
                         const prod = typeof p === 'string' ? { name: p } : p
+                        const clickable = !!prod.name && prod.name !== '（接入 AI 后自动识别）'
                         return (
-                          <div className="product-card" key={i}>
+                          <div
+                            className={`product-card ${clickable ? 'clickable' : ''}`}
+                            key={i}
+                            onClick={clickable ? () => setProductPage(prod) : undefined}
+                            role={clickable ? 'button' : undefined}
+                            tabIndex={clickable ? 0 : undefined}
+                          >
                             <div className="product-main">
-                              <div className="product-name">{prod.name}</div>
+                              <div className="product-name">
+                                {prod.name}
+                                {clickable && <span className="buy-arrow" aria-hidden="true">🛒</span>}
+                              </div>
                               {(prod.brand || prod.price) && (
                                 <div className="product-meta">
                                   {prod.brand && <span className="brand">{prod.brand}</span>}
@@ -210,7 +223,10 @@ export default function ParseSheet({ video, onConfirm, onClose, onJumpVideo }) {
                               {prod.note && <div className="product-note">{prod.note}</div>}
                             </div>
                             {prod.videoUrl && (
-                              <button className="product-link" onClick={() => jumpProduct(prod)}>
+                              <button
+                                className="product-link"
+                                onClick={(e) => { e.stopPropagation(); jumpProduct(prod) }}
+                              >
                                 看介绍 ›
                               </button>
                             )}
@@ -319,6 +335,15 @@ export default function ParseSheet({ video, onConfirm, onClose, onJumpVideo }) {
             {productVideo.price && <div className="pv-price">参考价 {productVideo.price}</div>}
           </div>
         </div>
+      )}
+
+      {/* 抖音商城商品页 demo（全屏覆盖） */}
+      {productPage && (
+        <ProductPage
+          product={productPage}
+          author={video?.author}
+          onClose={() => setProductPage(null)}
+        />
       )}
     </>
   )
