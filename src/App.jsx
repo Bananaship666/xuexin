@@ -21,18 +21,21 @@ export default function App() {
   return (
     <div className="phone">
       <div className="topbar">
-        <span className="tab">关注</span>
+        <span className="tab">直播</span>
+        <span className="tab">朋友</span>
         <span className="tab on">推荐</span>
         <span className="tab">妆容</span>
+        <span className="tab">关注</span>
+        <span className="topbar-search" aria-label="搜索">🔍</span>
       </div>
 
       <Feed items={FEED} onCoach={openParse} />
 
       <div className="tabbar">
         <div className="item on"><span className="ico">🏠</span>首页</div>
-        <div className="item"><span className="ico">🔍</span>发现</div>
-        <div className="item"><span className="ico">✨</span>跟学</div>
-        <div className="item"><span className="ico">📥</span>收藏</div>
+        <div className="item"><span className="ico">🛍️</span>商城</div>
+        <div className="item plus"><span className="plus-ico">+</span></div>
+        <div className="item"><span className="ico">📥</span>消息</div>
         <div className="item"><span className="ico">👤</span>我的</div>
       </div>
 

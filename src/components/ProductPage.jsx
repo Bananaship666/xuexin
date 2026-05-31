@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 // 抖音商城风格的"商品详情页"demo —— 仅展示，不真实跳转。
 // 由 ParseSheet 在用户点击化妆品卡片时弹出，全屏覆盖在 phone 容器内。
 //
@@ -5,11 +7,32 @@
 // 价格/原价/优惠、博主同款标识、服务保障、销量好评、规格、评价预览、
 // 底部购物车/立即购买行动栏、左上角 demo 水印（明确告诉用户这是演示）。
 export default function ProductPage({ product, author, onClose }) {
+  // hooks 必须无条件调用，所以即便 product 为空也照常声明
+  const [viewers, setViewers] = useState(247)
+  const [countdown, setCountdown] = useState(3 * 3600 + 24 * 60 + 7) // 假秒杀倒计时 3:24:07
+
+  // 实时观看人数小幅波动 + 倒计时每秒减 1
+  useEffect(() => {
+    const t = setInterval(() => {
+      setViewers((v) => Math.max(180, v + Math.round((Math.random() - 0.4) * 8)))
+      setCountdown((c) => Math.max(0, c - 1))
+    }, 1000)
+    return () => clearInterval(t)
+  }, [])
+
   if (!product) return null
+
+  // 倒计时格式
+  const cd = {
+    h: String(Math.floor(countdown / 3600)).padStart(2, '0'),
+    m: String(Math.floor((countdown % 3600) / 60)).padStart(2, '0'),
+    s: String(countdown % 60).padStart(2, '0')
+  }
 
   // 由 price（'￥330'）派生原价（虚高）和折扣百分比，纯展示
   const priceNum = parseFloat(String(product.price || '').replace(/[^\d.]/g, '')) || 0
   const originalPrice = priceNum > 0 ? Math.round(priceNum * 1.35) : 0
+  const recentlyViewed = 1840 + (product.name?.length || 0) * 23
 
   // 假数据 —— 让页面看起来真实
   const sales = 2143 + (product.name?.length || 0) * 137  // 伪随机但稳定
@@ -43,6 +66,10 @@ export default function ProductPage({ product, author, onClose }) {
             <span className="pp-tag-hot">🔥 博主同款</span>
             <span className="pp-tag-discount">限时折扣</span>
           </div>
+          <div className="pp-live-chip">
+            <span className="live-dot" />
+            <span>{viewers} 人正在看</span>
+          </div>
         </div>
 
         {/* 价格区 */}
@@ -60,6 +87,18 @@ export default function ProductPage({ product, author, onClose }) {
           </div>
         </div>
 
+        {/* 秒杀倒计时条 */}
+        <div className="pp-flash">
+          <span className="pp-flash-label">⚡ 限时秒杀</span>
+          <span className="pp-flash-text">距结束</span>
+          <span className="pp-flash-time">{cd.h}</span>
+          <span className="pp-flash-sep">:</span>
+          <span className="pp-flash-time">{cd.m}</span>
+          <span className="pp-flash-sep">:</span>
+          <span className="pp-flash-time">{cd.s}</span>
+          <span className="pp-flash-stock">仅剩 32 件</span>
+        </div>
+
         {/* 商品名 */}
         <div className="pp-name">
           {product.brand && <span className="pp-brand">{product.brand}</span>}
@@ -72,6 +111,10 @@ export default function ProductPage({ product, author, onClose }) {
           <div className="pp-stat"><div className="v">{sales.toLocaleString()}</div><div className="k">月销</div></div>
           <div className="pp-stat"><div className="v">{rating.toFixed(1)}</div><div className="k">评分</div></div>
           <div className="pp-stat"><div className="v">98.6%</div><div className="k">好评率</div></div>
+        </div>
+
+        <div className="pp-recently">
+          👀 近 7 天 <b>{recentlyViewed.toLocaleString()}</b> 人浏览 · 近 1 小时 <b>{Math.round(viewers * 1.6)}</b> 人加购
         </div>
 
         {/* 服务保障 */}

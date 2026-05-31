@@ -77,21 +77,36 @@ export default function Feed({ items, onCoach }) {
             <div className="poster">{item.cover}</div>
           )}
 
-          {/* 右侧操作栏 */}
+          {/* 右侧操作栏 - 抽音风 */}
           <div className="rail">
-            <div className="avatar">{item.cover}</div>
+            <div className="avatar-wrap">
+              <div className="avatar">{item.cover}</div>
+              <span className="avatar-plus">+</span>
+            </div>
             <button
               className="act sound-btn"
               onClick={toggleSound}
               aria-label={muted ? '开启声音' : '静音'}
             >
               <span className="ico">{muted ? '🔇' : '🔊'}</span>
-              <span>{muted ? '点击开声音' : '声音开'}</span>
             </button>
-            <div className="act"><span className="ico">❤️</span><span>2.3w</span></div>
-            <div className="act"><span className="ico">💬</span><span>891</span></div>
-            <div className="act"><span className="ico">🔖</span><span>收藏</span></div>
-            <div className="act"><span className="ico">↗️</span><span>分享</span></div>
+            <div className="act act-like">
+              <span className="ico heart">♥</span>
+              <span className="num">2.3w</span>
+            </div>
+            <div className="act">
+              <span className="ico bubble">💬</span>
+              <span className="num">891</span>
+            </div>
+            <div className="act">
+              <span className="ico star">⭐</span>
+              <span className="num">收藏</span>
+            </div>
+            <div className="act">
+              <span className="ico arrow">↪</span>
+              <span className="num">分享</span>
+            </div>
+            <div className="disc">{item.cover}</div>
           </div>
 
           {/* 左下信息 */}
@@ -99,6 +114,10 @@ export default function Feed({ items, onCoach }) {
             <div className="author">{item.author}</div>
             <div className="desc">{item.desc}</div>
             <div className="tags">{item.tags}</div>
+            <div className="music-row">
+              <span className="music-ico">🎵</span>
+              <span className="music-text">原声 - {item.author}</span>
+            </div>
           </div>
 
           {/* 化妆视频：浮出跟学按钮 */}

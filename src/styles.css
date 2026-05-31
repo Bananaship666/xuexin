@@ -1,8 +1,9 @@
 :root {
   --bg: #000;
   --fg: #fff;
-  --accent: #ff2d55;
-  --accent-2: #ff6b9d;
+  --accent: #fe2c55;       /* 抽音主红 */
+  --accent-2: #ff4d6d;     /* 抽音粉红 */
+  --accent-cyan: #25f4ee;  /* 抽音青(辅色) */
   --glass: rgba(20, 20, 24, 0.72);
   --glass-border: rgba(255, 255, 255, 0.12);
   --radius: 18px;
@@ -71,34 +72,86 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: linear-gradient(160deg, #2a1830, #4a1d3d 55%, #1a1020);
 }
 
-/* 视频底部信息 */
+/* 视频底部信息 - 抽音风 */
 .slide-meta {
   position: absolute;
-  left: 16px; right: 80px; bottom: 90px;
+  left: 14px; right: 80px; bottom: 78px;
   z-index: 3;
-  text-shadow: 0 1px 6px rgba(0,0,0,.6);
+  text-shadow: 0 1px 6px rgba(0,0,0,.7);
 }
-.slide-meta .author { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
-.slide-meta .desc { font-size: 14px; line-height: 1.45; opacity: .95; }
-.slide-meta .tags { margin-top: 8px; font-size: 13px; color: var(--accent-2); }
+.slide-meta .author { font-weight: 800; font-size: 17px; margin-bottom: 6px; }
+.slide-meta .desc { font-size: 14px; line-height: 1.45; opacity: .96; }
+.slide-meta .tags { margin-top: 6px; font-size: 13px; color: var(--accent-2); font-weight: 600; }
+.music-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 10px;
+  font-size: 12px; opacity: .9;
+}
+.music-ico {
+  font-size: 13px;
+  animation: musicWiggle 1.6s ease-in-out infinite;
+  display: inline-block;
+}
+@keyframes musicWiggle {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50%      { transform: translateY(-2px) rotate(5deg); }
+}
+.music-text {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 200px;
+}
 
-/* 右侧操作栏 */
+/* 右侧操作栏 - 抽音风 */
 .rail {
   position: absolute;
-  right: 12px; bottom: 96px;
+  right: 8px; bottom: 96px;
   z-index: 3;
-  display: flex; flex-direction: column; gap: 22px; align-items: center;
+  display: flex; flex-direction: column; gap: 18px; align-items: center;
 }
+
+/* 头像 + 加号 */
+.avatar-wrap { position: relative; width: 48px; }
 .rail .avatar {
-  width: 46px; height: 46px; border-radius: 50%;
+  width: 48px; height: 48px; border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   display: flex; align-items: center; justify-content: center; font-size: 22px;
   border: 2px solid #fff;
 }
-.rail .act { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
-.rail .act .ico { font-size: 30px; line-height: 1; }
+.avatar-plus {
+  position: absolute; left: 50%; bottom: -8px;
+  transform: translateX(-50%);
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fe2c55; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; line-height: 1;
+}
+
+.rail .act {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 12px; font-weight: 700;
+}
+.rail .act .ico {
+  font-size: 32px; line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}
+.rail .act .ico.heart { color: #fff; }
+.rail .act .num {
+  font-size: 11px; font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0,0,0,.6);
+}
 .rail .sound-btn { background: none; padding: 0; }
-.rail .sound-btn span:last-child { font-size: 10px; opacity: .9; }
+
+/* 底部旋转的音乐唱片 */
+.disc {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: radial-gradient(circle at center, #1a1a1a 0%, #1a1a1a 35%, #2a2a2a 36%, #1a1a1a 60%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  border: 1px solid rgba(255,255,255,.15);
+  margin-top: 6px;
+  animation: discSpin 6s linear infinite;
+}
+@keyframes discSpin { to { transform: rotate(360deg); } }
 
 /* 渐变压暗，保证文字可读 */
 .slide::after {
@@ -133,34 +186,79 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   50%      { box-shadow: 0 8px 40px rgba(255,45,85,.85); }
 }
 
-/* 顶部标题栏 */
+/* 顶部标题栏 - 抽音风 */
 .topbar {
   position: absolute; top: 0; left: 0; right: 0;
   z-index: 5;
-  display: flex; align-items: center; justify-content: center; gap: 26px;
-  padding: 14px 0 10px;
-  font-size: 16px;
-  background: linear-gradient(to bottom, rgba(0,0,0,.4), rgba(0,0,0,0));
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 16px 8px;
+  font-size: 15px;
+  background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,0));
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.topbar .tab { opacity: .6; font-weight: 600; }
-.topbar .tab.on { opacity: 1; }
+.topbar::-webkit-scrollbar { display: none; }
+.topbar .tab {
+  flex: 0 0 auto;
+  opacity: .55; font-weight: 600;
+  white-space: nowrap;
+  padding-bottom: 4px;
+  position: relative;
+}
+.topbar .tab.on {
+  opacity: 1;
+  font-weight: 800;
+  font-size: 17px;
+}
 .topbar .tab.on::after {
-  content: ''; display: block; height: 3px; width: 18px; margin: 5px auto 0;
-  border-radius: 2px; background: #fff;
+  content: ''; position: absolute; left: 50%; bottom: -2px;
+  transform: translateX(-50%);
+  width: 16px; height: 3px;
+  border-radius: 2px;
+  background: #fff;
+}
+.topbar-search {
+  margin-left: auto;
+  font-size: 18px; opacity: .9;
+  flex: 0 0 auto;
 }
 
-/* 底部假导航 */
+/* 底部假导航 - 抽音风 */
 .tabbar {
   position: absolute; bottom: 0; left: 0; right: 0;
   z-index: 5;
   display: flex; justify-content: space-around; align-items: center;
-  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-  background: rgba(0,0,0,.85);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  background: #000;
   font-size: 11px;
 }
-.tabbar .item { display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: .65; }
-.tabbar .item.on { opacity: 1; }
+.tabbar .item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  opacity: .65;
+  flex: 1;
+}
+.tabbar .item.on { opacity: 1; font-weight: 700; }
 .tabbar .item .ico { font-size: 20px; }
+
+/* 中间加号按钮 - 抽音双色拼接 */
+.tabbar .item.plus {
+  flex: 0 0 auto;
+}
+.plus-ico {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 28px;
+  border-radius: 8px;
+  font-size: 22px; font-weight: 700; color: #000;
+  background:
+    linear-gradient(90deg, #25f4ee 0%, #25f4ee 50%, transparent 50%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, transparent 50%, #fe2c55 50%, #fe2c55 100%),
+    #fff;
+  background-size: 100% 100%;
+  position: relative;
+  box-shadow:
+    -3px 0 0 #25f4ee,
+     3px 0 0 #fe2c55;
+}
 
 /* ============ 底部弹出层 Sheet ============ */
 .scrim {
@@ -253,7 +351,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 11px; opacity: .55; padding: 0 4px; text-decoration: underline;
 }
 .parse-head .link-refresh:hover { opacity: .9; }
-.parse-title { font-size: 23px; font-weight: 800; margin: 8px 0 4px; }
+.parse-title { font-size: 25px; font-weight: 900; margin: 8px 0 4px; letter-spacing: -.3px; }
 .parse-sub { font-size: 13px; opacity: .7; margin-bottom: 16px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
@@ -363,13 +461,30 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
   background: rgba(0,0,0,.55); color: #fff;
 }
-.pp-tag-hot { background: rgba(255, 70, 70, .85); }
-.pp-tag-discount { background: rgba(255,165,0,.85); color: #000; }
+.pp-tag-hot { background: rgba(254,44,85, .9); }
+.pp-tag-discount { background: linear-gradient(135deg, #ff9f0a, #ff6a00); color: #fff; }
 
-/* 价格区 */
+/* 实时观看标签 */
+.pp-live-chip {
+  position: absolute; right: 12px; top: 12px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(0,0,0,.6); color: #fff;
+  backdrop-filter: blur(4px);
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #25f4ee;
+  box-shadow: 0 0 8px #25f4ee;
+  animation: liveBlink 1.4s ease-in-out infinite;
+}
+@keyframes liveBlink { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
+/* 价格区 - 抽音直播间深红 */
 .pp-price-box {
-  background: linear-gradient(135deg, #ff2d55, #ff5c7c);
-  padding: 12px 16px;
+  background: linear-gradient(135deg, #d6204c 0%, #fe2c55 50%, #ff5e3a 100%);
+  padding: 14px 16px;
   color: #fff;
 }
 .pp-price-row { display: flex; align-items: baseline; gap: 6px; }
@@ -382,6 +497,52 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: #fff; color: var(--accent);
 }
 .pp-price-meta { font-size: 12px; opacity: .9; margin-top: 4px; }
+
+/* 限时秒杀条 */
+.pp-flash {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #ff3a3a 0%, #ff6a00 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pp-flash-label {
+  font-size: 13px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+.pp-flash-text { opacity: .9; }
+.pp-flash-time {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(0,0,0,.55);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.pp-flash-sep { font-weight: 800; opacity: .9; }
+.pp-flash-stock {
+  margin-left: auto;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 4px;
+  background: rgba(0,0,0,.4);
+}
+
+/* 近期浏览/加购 */
+.pp-recently {
+  font-size: 12px;
+  padding: 9px 16px;
+  background: rgba(254,44,85, .08);
+  color: rgba(255,255,255,.85);
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.pp-recently b {
+  color: var(--accent-2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 
 /* 商品名 */
 .pp-name { padding: 14px 16px 6px; }
@@ -481,8 +642,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   padding: 12px 0;
   color: #fff;
 }
-.pp-cart-btn { background: linear-gradient(135deg, #ff9f0a, #ff7a00); }
-.pp-buy-btn { background: linear-gradient(135deg, #ff2d55, #ff5c7c); box-shadow: 0 3px 12px rgba(255,45,85,.4); }
+.pp-cart-btn { background: linear-gradient(135deg, #ffb938, #ff7a00); color: #fff; }
+.pp-buy-btn {
+  background: linear-gradient(135deg, #ff3a3a, #fe2c55);
+  box-shadow: 0 3px 12px rgba(254,44,85,.45);
+}
 .product-main { flex: 1; min-width: 0; }
 .product-name { font-size: 15px; font-weight: 600; }
 .product-meta { display: flex; gap: 8px; align-items: center; margin-top: 3px; }
@@ -537,13 +701,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .step-body .step-desc { font-size: 13px; opacity: .72; line-height: 1.5; margin-top: 3px; }
 .step-body .step-time { font-size: 11px; opacity: .5; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
-/* 主行动按钮 */
+/* 主行动按钮 - 抽音红 */
 .primary-btn {
   width: 100%; margin-top: 18px; padding: 15px;
-  border-radius: 14px; font-size: 16px; font-weight: 700;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-radius: 999px;
+  font-size: 16px; font-weight: 800;
+  background: linear-gradient(135deg, #fe2c55, #ff4d6d);
   color: #fff;
-  box-shadow: 0 6px 22px rgba(255,45,85,.4);
+  box-shadow: 0 6px 22px rgba(254,44,85,.45);
+  letter-spacing: .5px;
 }
 .ghost-btn {
   width: 100%; margin-top: 10px; padding: 13px;

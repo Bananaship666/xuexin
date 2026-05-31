@@ -63,6 +63,76 @@ export const FEED = [
     }
   },
   {
+    id: 'v0a',
+    author: '@案例视频 02',
+    desc: '上传的化妆教学案例 exp2.mp4 ✨',
+    tags: '#案例视频 #跟学测试',
+    cover: '🎬',
+    isMakeup: true,
+    videoUrl: 'exp2.mp4',
+    duration: 141,
+    fallbackParse: {
+      name: '案例妆容 02（示例解析）',
+      style: '教学案例 · 待 AI 解析',
+      finalLook: '这是 exp2.mp4 的占位简介。配置后端 AI 密钥后会自动生成真实的最终妆效描述、产品清单与分步骤。',
+      summary: '当前显示按时长均分的示例步骤；接入大模型后会替换为真实解析。',
+      audience: { level: '接入 AI 后识别', skin: '接入 AI 后识别', face: '接入 AI 后识别', eye: '接入 AI 后识别', scene: '接入 AI 后识别' },
+      difficulty: '进阶',
+      difficultyReason: '占位示例。真实难度会由模型综合手法复杂度评定。',
+      features: ['真实案例视频', '竖屏 720×1280', '配密钥后转真实解析'],
+      products: [
+        { name: '（接入 AI 后自动识别）', brand: '—', price: '—', note: '模型会从画面/字幕中识别产品并补全品牌与价格', videoUrl: '', purchaseUrl: '' }
+      ],
+      tools: ['（接入 AI 后自动识别）'],
+      steps: [
+        { name: '准备与底妆', desc: '观察整体上妆顺序，从妆前到底妆的处理。', start: 0, end: 30 },
+        { name: '眉眼部分', desc: '眉形与眼妆的画法，注意配色和晕染层次。', start: 30, end: 70 },
+        { name: '修容腮红', desc: '面部轮廓修饰与腮红位置。', start: 70, end: 105 },
+        { name: '唇妆与定妆', desc: '唇部上色与最后的定妆收尾。', start: 105, end: 141 }
+      ],
+      durationText: '约 2 分 21 秒',
+      practiceText: '预计跟学 12-20 分钟',
+      keyTips: ['接入 AI 后，这里会列出本教程最值得学习的关键技巧'],
+      pitfalls: ['接入 AI 后，这里会列出 3-5 个容易出错的避坑提醒'],
+      gains: ['接入 AI 后，这里会列出学完能掌握的技能与收获']
+    }
+  },
+  {
+    id: 'v0b',
+    author: '@案例视频 03',
+    desc: '上传的化妆教学案例 exp3.mp4 ✨',
+    tags: '#案例视频 #跟学测试',
+    cover: '🎬',
+    isMakeup: true,
+    videoUrl: 'exp3.mp4',
+    duration: 178,
+    fallbackParse: {
+      name: '案例妆容 03（示例解析）',
+      style: '教学案例 · 待 AI 解析',
+      finalLook: '这是 exp3.mp4 的占位简介。配置后端 AI 密钥后会自动生成真实的最终妆效描述、产品清单与分步骤。',
+      summary: '当前显示按时长均分的示例步骤；接入大模型后会替换为真实解析。',
+      audience: { level: '接入 AI 后识别', skin: '接入 AI 后识别', face: '接入 AI 后识别', eye: '接入 AI 后识别', scene: '接入 AI 后识别' },
+      difficulty: '进阶',
+      difficultyReason: '占位示例。真实难度会由模型综合手法复杂度评定。',
+      features: ['真实案例视频', '竖屏 720×1280', '配密钥后转真实解析'],
+      products: [
+        { name: '（接入 AI 后自动识别）', brand: '—', price: '—', note: '模型会从画面/字幕中识别产品并补全品牌与价格', videoUrl: '', purchaseUrl: '' }
+      ],
+      tools: ['（接入 AI 后自动识别）'],
+      steps: [
+        { name: '准备与底妆', desc: '观察整体上妆顺序，从妆前到底妆的处理。', start: 0, end: 36 },
+        { name: '眉眼部分', desc: '眉形与眼妆的画法，注意配色和晕染层次。', start: 36, end: 90 },
+        { name: '修容腮红', desc: '面部轮廓修饰与腮红位置。', start: 90, end: 130 },
+        { name: '唇妆与定妆', desc: '唇部上色与最后的定妆收尾。', start: 130, end: 178 }
+      ],
+      durationText: '约 2 分 58 秒',
+      practiceText: '预计跟学 15-25 分钟',
+      keyTips: ['接入 AI 后，这里会列出本教程最值得学习的关键技巧'],
+      pitfalls: ['接入 AI 后，这里会列出 3-5 个容易出错的避坑提醒'],
+      gains: ['接入 AI 后，这里会列出学完能掌握的技能与收获']
+    }
+  },
+  {
     id: 'v1',
     author: '@甜酱美妆',
     desc: '三分钟搞定通勤淡颜妆，新手也能学会 💄',
