@@ -1,5 +1,48 @@
 # 版本记录
 
+## v1.2.0 — 2026-05-31  ✦ AI 妆搭子（双图对比辅导）
+
+### 新功能
+**AI 妆搭子** — 跟学时随时点一下让 AI 教练帮你看一眼。
+
+打开镜子后，分屏摄像头区右上角会出现紫粉渐变的「✨ AI 妆搭子」按钮。点击后：
+
+1. 自动截当前教学视频画面（博主妆容/目标妆容）
+2. 自动截当前前置摄像头画面（学员当前妆容）
+3. 两张图 + 当前妆容/步骤上下文发给多模态大模型对比
+4. 浮层弹出 3 个 tab 的结构化分析：
+   - **总览**：完成度（绿色圆环）+ 相似度（粉色圆环）+ 教练总结
+   - **五官对比**：底妆/眉毛/眼妆/眼线/修容/腮红/唇妆 7 个区域逐项对比
+   - **下一步**：top 3 主要差距（按影响排序）+ 具体可执行下一步动作
+
+### 隐私
+- 双图只在内存中，发完即丢，后端不缓存（每次反映当下状态）
+- 仅在用户主动点按钮时触发，不实时监控
+
+### 零密钥兜底
+- 没配 AI 密钥时返回示例分析（标注「示例」），完整体验仍可走通
+
+### 新增文件
+- `src/components/CoachAdvice.jsx` — 3 tab 反馈浮层 + 圆环分数 SVG
+- `server/analyze.js` 新增 `coachCompare` + COACH_PROMPT
+- `server/index.js` 新增 `POST /api/coach`
+- `src/api.js` 新增 `coachCompare()`
+
+### 改动文件
+- `src/components/CameraView.jsx` — forwardRef 暴露 snapshot()
+- `src/components/CoachMode.jsx` — 加 AI 妆搭子按钮 + 截教学视频帧 + 触发浮层
+- `src/styles.css` — 新增 .buddy-fab / .advice-* / .score-ring / .region-row
+
+### 如何回到这个版本点
+```bash
+cd /Users/xuexin/Documents/Claude/Projects/美妆
+git add -A
+git commit -m "v1.2.0 AI 妆搭子：双图对比辅导"
+git tag -a v1.2.0 -m "v1.2.0 AI 妆搭子"
+```
+
+---
+
 ## v1.1.0 — 2026-05-31  ✦ 跟学体验增强
 
 ### 新功能

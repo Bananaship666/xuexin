@@ -16,7 +16,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ffmpegAvailable, extractFrames } from './frames.js'
-import { analyzeFrames, hasCredentials } from './analyze.js'
+import { analyzeFrames, hasCredentials, coachCompare } from './analyze.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -188,6 +188,71 @@ app.post('/api/parse', async (req, res) => {
   } catch (e) {
     console.error('[parse] 失败：', e.message)
     useFallback(`解析出错：${e.message}`)
+  }
+})
+
+// AI 妆搭子：对比博主当前妆容与学员自拍，给出结构化分析
+// body: { tutorial:base64, selfie:base64, plan:{name,style}, step:{name,desc} }
+const MOCK_COACH = {
+  completion_percent: 65,
+  similarity_score: 78,
+  regions: {
+    底妆: '示例反馈：底妆整体均匀，鼻翼区域略有泛红',
+    眉毛: '眉峰位置接近，眉头颜色稍重',
+    眼妆: '眼影范围接近，眼尾晕染略小',
+    眼线: '长度合适，尾部上扬角度略低',
+    修容: '鼻侧阴影稍宽',
+    腮红: '位置略低，可向颧骨方向提升',
+    唇妆: '颜色接近，边缘可再修饰'
+  },
+  top_issues: ['眼尾晕染不足', '腮红位置偏低', '眉头颜色偏重'],
+  next_actions: [
+    '用眼影刷向眼尾方向再晕染 2-3 次',
+    '腮红向颧骨方向提升约 1cm',
+    '用干净刷子轻扫眉头降低浓度'
+  ],
+  summary: '这是示例反馈（未配置 AI 密钥）。整体方向对，重点调整眼尾和腮红位置即可达到更高相似度。'
+}
+
+app.post('/api/coach', async (req, res) => {
+  const { tutorial, selfie, plan, step } = req.body || {}
+  if (!tutorial || !selfie) {
+    return res.status(400).json({ error: '缺少 tutorial 或 selfie 截图' })
+  }
+  if (!hasCredentials(ENV)) {
+    return res.json({ data: MOCK_COACH, meta: { mock: true, reason: '未配置 AI 密钥' } })
+  }
+  try {
+    const { data, model } = await coachCompare(tutorial, selfie, plan, step, ENV)
+    // 校验/规整
+    const num = (v, def) => {
+      const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : def
+    }
+    const arr = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : [])
+    const r = data.regions || {}
+    const clean = {
+      completion_percent: num(data.completion_percent, 50),
+      similarity_score: num(data.similarity_score, 50),
+      regions: {
+        底妆: String(r['底妆'] || ''),
+        眉毛: String(r['眉毛'] || ''),
+        眼妆: String(r['眼妆'] || ''),
+        眼线: String(r['眼线'] || ''),
+        修容: String(r['修容'] || ''),
+        腮红: String(r['腮红'] || ''),
+        唇妆: String(r['唇妆'] || '')
+      },
+      top_issues: arr(data.top_issues).slice(0, 3),
+      next_actions: arr(data.next_actions).slice(0, 5),
+      summary: String(data.summary || '')
+    }
+    res.json({ data: clean, meta: { mock: false, model } })
+  } catch (e) {
+    console.error('[coach] 失败：', e.message)
+    res.json({
+      data: { ...MOCK_COACH, summary: `AI 调用失败，已返回示例反馈：${e.message}` },
+      meta: { mock: true, reason: e.message }
+    })
   }
 })
 

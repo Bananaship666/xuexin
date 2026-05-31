@@ -122,3 +122,110 @@ export function hasCredentials(env) {
   if (provider === 'openai') return !!env.OPENAI_API_KEY
   return !!env.ANTHROPIC_API_KEY
 }
+
+// ====== AI 妆搭子：对比博主妆容(教学视频当前帧)与用户当前自拍 ======
+const COACH_PROMPT = `你是一位非常温柔耐心的化妆教练（"AI妆搭子"）。学员正在跟学一支化妆教学视频。
+你会收到两张图：
+  图1（tutorial）— 教学视频当前帧，是博主当前妆容/目标妆容
+  图2（selfie）— 学员当前自拍，是她正在练习中的妆容
+请像真实教练一样对比两张图，给出一份结构化分析。
+
+要求：
+1. 用温暖、鼓励、可执行的语气，避免打击。
+2. 严格只输出 JSON，不要任何额外文字或 markdown 代码块标记。
+3. 字段必须齐全，缺少的部分填合理默认值。
+4. 如果某张图看不清/被遮挡，summary 礼貌说明并请她调整角度，分数低些，行动建议给"重新拍照"。
+
+输出 JSON 严格结构：
+{
+  "completion_percent": 65,
+  "similarity_score": 82,
+  "regions": {
+    "底妆": "一句话对比（均匀度/遮瑕/光泽）",
+    "眉毛": "一句话对比（长度/粗细/眉峰/颜色深浅）",
+    "眼妆": "一句话对比（眼影范围/晕染/颜色/对称性）",
+    "眼线": "一句话对比（长度/粗细/上扬角度）",
+    "修容": "一句话对比（鼻影位置/面部修容位置）",
+    "腮红": "一句话对比（位置/面积/深浅）",
+    "唇妆": "一句话对比（颜色/轮廓/饱和度）"
+  },
+  "top_issues": ["最关键问题1（按影响排序）", "问题2", "问题3"],
+  "next_actions": [
+    "具体可执行动作1，如：用眼影刷向眼尾再晕染2-3次",
+    "具体可执行动作2",
+    "具体可执行动作3"
+  ],
+  "summary": "一句教练式总结，先肯定再给方向"
+}`
+
+function buildCoachUserText(plan, step) {
+  return `当前妆容：${plan?.name || '未知'}（${plan?.style || ''}）
+当前步骤：${step?.name || '未知'} —— ${step?.desc || '（无说明）'}
+
+第一张是博主当前妆容（目标），第二张是学员当前自拍。请按要求结构化对比。`
+}
+
+async function compareAnthropic(tutorialB64, selfieB64, plan, step, env) {
+  const content = [
+    { type: 'text', text: buildCoachUserText(plan, step) },
+    { type: 'text', text: '图1（tutorial — 博主目标妆容）：' },
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: tutorialB64 } },
+    { type: 'text', text: '图2（selfie — 学员当前妆容）：' },
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: selfieB64 } }
+  ]
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': env.ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify({
+      model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-5',
+      max_tokens: 1500,
+      system: COACH_PROMPT,
+      messages: [{ role: 'user', content }]
+    })
+  })
+  if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`)
+  const json = await res.json()
+  const text = json.content?.map((c) => c.text || '').join('') || ''
+  return { data: extractJson(text), model: env.ANTHROPIC_MODEL }
+}
+
+async function compareOpenAI(tutorialB64, selfieB64, plan, step, env) {
+  const content = [
+    { type: 'text', text: buildCoachUserText(plan, step) },
+    { type: 'text', text: '图1（tutorial — 博主目标妆容）：' },
+    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${tutorialB64}` } },
+    { type: 'text', text: '图2（selfie — 学员当前妆容）：' },
+    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${selfieB64}` } }
+  ]
+  const base = (env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '')
+  const url = base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${env.OPENAI_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: env.OPENAI_MODEL || 'gpt-4o',
+      max_tokens: 1500,
+      messages: [
+        { role: 'system', content: COACH_PROMPT },
+        { role: 'user', content }
+      ]
+    })
+  })
+  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${await res.text()}`)
+  const json = await res.json()
+  const text = json.choices?.[0]?.message?.content || ''
+  return { data: extractJson(text), model: env.OPENAI_MODEL }
+}
+
+export async function coachCompare(tutorialB64, selfieB64, plan, step, env) {
+  const provider = (env.AI_PROVIDER || 'anthropic').toLowerCase()
+  if (provider === 'openai') return compareOpenAI(tutorialB64, selfieB64, plan, step, env)
+  return compareAnthropic(tutorialB64, selfieB64, plan, step, env)
+}

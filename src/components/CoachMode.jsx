@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtTime } from '../api.js'
 import CameraView from './CameraView.jsx'
+import CoachAdvice from './CoachAdvice.jsx'
 
 // 跟学模式：把视频按步骤切片，逐步播放对应区间并循环。
 // 当前步骤 i 对应 steps[i] 的 [start,end)，播放到 end 自动回到 start 循环，
 // 让学员可以反复观摩这一步的手法。点「下一步」推进，最后一步后显示完成态。
 //
 // 分屏自拍（镜子）：用户可点 📷 打开前置摄像头当镜子用，下半屏镜像预览。
-// 不截图、不上传，纯本地。
+//
+// AI 妆搭子：镜子打开后可点「AI 妆搭子」按钮，同时截教学视频帧 + 自拍帧
+// 发后端 /api/coach 让大模型对比，弹浮层展示完成度/相似度/区域对比/下一步动作。
 export default function CoachMode({ video, plan, onExit }) {
   const steps = plan.steps || []
   const [i, setI] = useState(0)
@@ -16,7 +19,9 @@ export default function CoachMode({ video, plan, onExit }) {
   const [muted, setMuted] = useState(false)    // 跟学默认开声音
   const [camOn, setCamOn] = useState(false)    // 摄像头镜子开关
   const [paused, setPaused] = useState(false)  // 用户主动暂停状态
+  const [advice, setAdvice] = useState(null)   // { tutorial, selfie, step } 触发浮层
   const videoRef = useRef(null)
+  const camRef = useRef(null)
   const step = steps[i]
 
   // 切换到某一步：定位到 start 并播放
@@ -73,6 +78,27 @@ export default function CoachMode({ video, plan, onExit }) {
     if (!v) return
     if (v.paused) v.play().catch(() => {})
     else v.pause()
+  }
+
+  // 截教学视频当前帧成 base64 JPEG（不含 data: 前缀）
+  const captureTutorial = () => {
+    const v = videoRef.current
+    if (!v || v.readyState < 2) return null
+    const w = v.videoWidth || 720
+    const h = v.videoHeight || 1280
+    const c = document.createElement('canvas')
+    c.width = w; c.height = h
+    c.getContext('2d').drawImage(v, 0, 0, w, h)
+    return c.toDataURL('image/jpeg', 0.85).replace(/^data:image\/jpeg;base64,/, '')
+  }
+
+  // 点 AI 妆搭子：同时截教学视频和自拍 → 弹浮层
+  const askMakeupBuddy = () => {
+    const tutorial = captureTutorial()
+    const selfie = camRef.current?.snapshot()
+    if (!tutorial) return alert('教学视频还没就绪，请等一下再试')
+    if (!selfie) return alert('摄像头还没就绪，请确保镜子已打开并允许权限')
+    setAdvice({ tutorial, selfie, step })
   }
 
   const goPrev = () => { if (i > 0) setI(i - 1) }
@@ -163,8 +189,21 @@ export default function CoachMode({ video, plan, onExit }) {
       {/* 摄像头分屏（镜子）：camOn 时占下半部分 */}
       {camOn && (
         <div className="coach-cam-wrap">
-          <CameraView active={camOn} />
+          <CameraView ref={camRef} active={camOn} />
           <div className="cam-hint">📷 镜子模式 · 镜像预览</div>
+
+          {/* AI 妆搭子触发按钮：仅镜子打开时显示 */}
+          {!done && (
+            <button
+              className="buddy-fab"
+              onClick={askMakeupBuddy}
+              aria-label="AI 妆搭子分析当前妆容"
+            >
+              <span className="b-ico">✨</span>
+              <span className="b-text">AI 妆搭子</span>
+              <span className="b-sub">我画得怎么样？</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -198,6 +237,16 @@ export default function CoachMode({ video, plan, onExit }) {
             <button className="ghost-btn" onClick={onExit}>返回视频</button>
           </div>
         </div>
+      )}
+
+      {advice && (
+        <CoachAdvice
+          tutorial={advice.tutorial}
+          selfie={advice.selfie}
+          plan={plan}
+          step={advice.step}
+          onClose={() => setAdvice(null)}
+        />
       )}
     </div>
   )

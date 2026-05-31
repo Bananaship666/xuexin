@@ -32,3 +32,23 @@ export async function parseMakeupVideo(video, { refresh = false } = {}) {
   }
   return res.json() // { data: {...}, meta: { mock, model, cached, ... } }
 }
+
+// AI 妆搭子：传教学视频帧 + 用户自拍帧 + 当前妆容/步骤上下文，
+// 后端调用多模态大模型对比，返回 { completion_percent, similarity_score, regions, top_issues, next_actions, summary }。
+export async function coachCompare({ tutorial, selfie, plan, step }) {
+  const res = await fetch('/api/coach', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tutorial,
+      selfie,
+      plan: plan ? { name: plan.name, style: plan.style } : null,
+      step: step ? { name: step.name, desc: step.desc } : null
+    })
+  })
+  if (!res.ok) {
+    const t = await res.text().catch(() => '')
+    throw new Error(`AI 妆搭子返回 ${res.status}. ${t}`)
+  }
+  return res.json()
+}
